@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<title>Shortlist</title>
+<style>
+  :root{
+    --bg:#f7f4ef; --card:#fff; --ink:#2b2620; --muted:#7a7066; --line:#e7e0d6;
+    --accent:#a2423d; --accent-soft:#f6e7e5; --grad:#2f6f5e; --grad-soft:#e3f0eb;
+    --ug:#6a5a9c; --ug-soft:#ece8f6; --maybe:#b7791f; --maybe-soft:#fbf0dc;
+    --no:#8a8178; --no-soft:#efebe6; --radius:14px;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
+  header{position:sticky;top:0;z-index:5;background:rgba(247,244,239,.96);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+  .wrap{max-width:1200px;margin:0 auto;padding:0 20px}
+  .top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:16px 0 8px;flex-wrap:wrap}
+  h1{font-family:Georgia,"Times New Roman",serif;font-weight:normal;font-size:26px;margin:0}
+  .progress{color:var(--muted);font-size:14px}
+  .progress b{color:var(--ink)}
+  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-bottom:10px}
+  .bar i{display:block;height:100%;background:var(--accent);width:0;transition:width .3s}
+  .tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center;padding-bottom:12px}
+  .tools input,.tools select{font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink)}
+  .tools input{flex:1;min-width:180px}
+  .seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;background:#fff}
+  .seg button{font:inherit;font-size:14px;border:0;background:none;padding:7px 11px;cursor:pointer;color:var(--muted)}
+  .seg button+button{border-left:1px solid var(--line)}
+  .seg button.on{background:var(--ink);color:#fff}
+  .btn{font:inherit;font-size:14px;padding:7px 12px;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer;color:var(--ink)}
+  .btn:hover{border-color:var(--muted)}
+  main{padding:20px 0 60px}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:18px}
+  .card{background:var(--card);border-radius:var(--radius);overflow:hidden;box-shadow:0 1px 2px rgba(0,0,0,.05),0 4px 14px rgba(0,0,0,.04);display:flex;flex-direction:column;position:relative;transition:opacity .2s}
+  .card.no{opacity:.5}
+  .photo{aspect-ratio:3/4;max-height:340px;width:100%;background:#ede7de center/cover no-repeat;cursor:pointer;position:relative;display:flex;align-items:center;justify-content:center}
+  .photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .photo .ini{font-family:Georgia,serif;font-size:56px;color:#c9bfb2}
+  .photo .nophoto{position:absolute;bottom:10px;left:0;right:0;text-align:center;font-size:12px;color:var(--muted)}
+  .stamp{position:absolute;top:10px;right:10px;padding:4px 10px;border-radius:20px;font-size:13px;font-weight:600}
+  .stamp.yes{background:var(--accent);color:#fff}.stamp.maybe{background:var(--maybe);color:#fff}.stamp.no{background:var(--no);color:#fff}
+  .body{padding:14px 16px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+  .name{font-weight:600;font-size:17px;cursor:pointer}
+  .name small{font-weight:normal;color:var(--muted);font-size:12px}
+  .facts{color:var(--muted);font-size:14px}
+  .tags{display:flex;gap:6px;flex-wrap:wrap}
+  .tag{font-size:12px;padding:2px 8px;border-radius:10px;background:var(--no-soft);color:var(--ink)}
+  .tag.g{background:var(--grad-soft);color:var(--grad);font-weight:600}
+  .tag.u{background:var(--ug-soft);color:var(--ug);font-weight:600}
+  .job{font-size:14px}
+  .why{font-size:14px;color:#4a433b;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .acts{display:flex;gap:6px;padding:0 16px 14px}
+  .acts button{flex:1;font:inherit;font-size:14px;padding:7px 0;border-radius:8px;border:1px solid var(--line);background:#fff;cursor:pointer}
+  .acts button.yes.on{background:var(--accent);border-color:var(--accent);color:#fff}
+  .acts button.maybe.on{background:var(--maybe);border-color:var(--maybe);color:#fff}
+  .acts button.no.on{background:var(--no);border-color:var(--no);color:#fff}
+  .empty{text-align:center;color:var(--muted);padding:60px 0}
+  /* detail */
+  .ov{position:fixed;inset:0;background:rgba(30,25,20,.6);z-index:20;display:none;align-items:center;justify-content:center;padding:20px}
+  .ov.open{display:flex}
+  .detail{background:#fff;border-radius:18px;max-width:880px;width:100%;max-height:92vh;overflow:auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr)}
+  .detail .photo{max-height:none;height:100%;min-height:420px;aspect-ratio:auto;cursor:default}
+  .dbody{padding:24px 26px;display:flex;flex-direction:column;gap:12px}
+  .dbody h2{font-family:Georgia,serif;font-weight:normal;font-size:26px;margin:0}
+  .dl{display:grid;grid-template-columns:96px 1fr;gap:6px 12px;font-size:14px}
+  .dl dt{color:var(--muted)}.dl dd{margin:0}
+  .box{background:var(--bg);border-radius:10px;padding:10px 12px;font-size:14px}
+  .box.note{background:var(--maybe-soft)}
+  .box b{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:2px}
+  .dnav{display:flex;gap:8px;align-items:center;margin-top:auto;flex-wrap:wrap}
+  .dnav .acts{padding:0;flex:1;min-width:240px}
+  .x{position:absolute;top:14px;right:18px;font-size:28px;color:#fff;background:none;border:0;cursor:pointer}
+  .shaadi{display:inline-block;color:var(--accent);font-weight:600;text-decoration:none}
+  .shaadi:hover{text-decoration:underline}
+  .hint{font-size:12px;color:var(--muted)}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:var(--ink);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;opacity:0;transition:opacity .2s;z-index:30;pointer-events:none}
+  .toast.show{opacity:1}
+  body.locked header,body.locked main{display:none}
+  .pin{display:none;min-height:100vh;align-items:center;justify-content:center;padding:20px}
+  body.locked .pin{display:flex}
+  .pin form{background:#fff;border-radius:18px;padding:32px 28px;max-width:340px;width:100%;text-align:center;box-shadow:0 4px 24px rgba(0,0,0,.06)}
+  .pin h1{margin-bottom:6px}
+  .pin p{color:var(--muted);margin:0 0 18px;font-size:14px}
+  .pin input{font:inherit;font-size:28px;letter-spacing:.4em;text-align:center;width:100%;padding:10px;border:1px solid var(--line);border-radius:10px;margin-bottom:12px}
+  .pin button{width:100%;font:inherit;font-weight:600;padding:11px;border:0;border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+  .pin button:disabled{opacity:.6}
+  .pin .err{color:var(--accent);font-size:14px;min-height:20px;margin:10px 0 0}
+  @media (max-width:700px){
+    .detail{grid-template-columns:1fr}
+    .detail .photo{min-height:0;aspect-ratio:3/4;max-height:60vh}
+    .grid{grid-template-columns:1fr}
+    h1{font-size:22px}
+  }
+</style>
+</head>
+<body class="locked">
+<div class="pin">
+  <form id="pinForm" autocomplete="off">
+    <h1>Your Shortlist</h1>
+    <p>Enter your 6-digit PIN</p>
+    <input id="pinInput" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="6" autofocus>
+    <button id="pinBtn" type="submit">Open</button>
+    <div class="err" id="pinErr"></div>
+  </form>
+</div>
+<header>
+  <div class="wrap">
+    <div class="top">
+      <h1>Your Shortlist</h1>
+      <div class="progress" id="progress"></div>
+    </div>
+    <div class="bar"><i id="barFill"></i></div>
+    <div class="tools">
+      <input id="q" type="search" placeholder="Search name, job, school, city…">
+      <div class="seg" id="segView">
+        <button data-v="all" class="on">All</button>
+        <button data-v="todo">To review</button>
+        <button data-v="yes">♥ Yes</button>
+        <button data-v="maybe">Maybe</button>
+        <button data-v="no">No</button>
+      </div>
+      <div class="seg" id="segEdu">
+        <button data-e="all" class="on">Any degree</button>
+        <button data-e="g">Graduate</button>
+        <button data-e="u">Undergrad</button>
+      </div>
+      <select id="rel"><option value="">Any religion</option></select>
+      <select id="sort">
+        <option value="">Shortlist order</option>
+        <option value="age">Age (youngest first)</option>
+        <option value="aged">Age (oldest first)</option>
+        <option value="ht">Height (tallest first)</option>
+        <option value="photo">With photos first</option>
+      </select>
+      <button class="btn" id="copy" title="Copy the men you marked Yes, with their links">Copy my Yes list</button>
+    </div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="empty" id="loading">Loading the shortlist…</div>
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>No one matches these filters.</div>
+</main>
+
+<div class="ov" id="ov">
+  <button class="x" id="x" aria-label="Close">×</button>
+  <div class="detail" id="detail"></div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+let people = [];
+const state = {};
+const toPerson = (r, i) => {
+  const { full, age, ht, loc, job, edu: eduRaw, rel, link, photo, why, choice } = r;
+  const m = full.match(/^(.*?)\s*\((SH\w+)\)\s*$/);
+  let name = m ? m[1] : full, id = m ? m[2] : '';
+  if (/^SH\w+$/.test(name)) { id = name; name = 'Name not shown'; }
+  const idM = full.match(/(SH\w+)/); if (!id && idM) id = idM[1];
+  if (['yes', 'maybe', 'no'].includes(choice)) state[id] = choice;
+  if (/name not shown/i.test(full)) name = 'Name not shown';
+  let level;
+  if (/\[Graduate\]/.test(eduRaw)) level = 'g';
+  else if (/\[Undergrad\]/.test(eduRaw)) level = 'u';
+  else if (/M\.D|Ph\.?D|M\.S|M\.E\.|MBA|Master|LL\.M|M\.Sc|MPhil|BS\/MS|MD-PhD/.test(eduRaw)) level = 'g';
+  else if (/not specified/i.test(eduRaw)) level = '';
+  else level = 'u';
+  const edu = eduRaw.replace(/\[(Graduate|Undergrad)\]\s*/, '');
+  const [h1, h2] = ht.replace('"', '').split("'").map(Number);
+  // split the note into its parts
+  let main = why, note = '', verify = '';
+  const vi = main.search(/Verify:/); if (vi >= 0) { verify = main.slice(vi + 7).trim(); main = main.slice(0, vi).trim(); }
+  const ni = main.search(/Note:/);   if (ni >= 0) { note = main.slice(ni + 5).trim(); main = main.slice(0, ni).trim(); }
+  return { i, name, id, age: +age, ht, inches: h1 * 12 + (h2 || 0), loc, job, edu, level, rel,
+           religion: rel.split('/')[0].trim(), link, photo, main, note, verify };
+};
+
+const $ = s => document.querySelector(s);
+const esc = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const initials = p => p.name === 'Name not shown' ? '?' : p.name.split(/\s+/).map(w => w[0]).slice(0, 2).join('');
+
+const fillReligions = () => [...new Set(people.map(p => p.religion))].sort().forEach(r => $('#rel').insertAdjacentHTML('beforeend', `<option>${esc(r)}</option>`));
+
+let view = 'all', eduF = 'all', list = [], cur = -1;
+
+function filtered() {
+  const q = $('#q').value.trim().toLowerCase(), rel = $('#rel').value, sort = $('#sort').value;
+  let out = people.filter(p => {
+    const s = state[p.id];
+    if (view === 'todo' && s) return false;
+    if (['yes','maybe','no'].includes(view) && s !== view) return false;
+    if (eduF !== 'all' && p.level !== eduF) return false;
+    if (rel && p.religion !== rel) return false;
+    if (q && ![p.name, p.id, p.job, p.edu, p.loc, p.rel, p.main, p.note].join(' ').toLowerCase().includes(q)) return false;
+    return true;
+  });
+  if (sort === 'age') out.sort((a, b) => a.age - b.age);
+  if (sort === 'aged') out.sort((a, b) => b.age - a.age);
+  if (sort === 'ht') out.sort((a, b) => b.inches - a.inches);
+  if (sort === 'photo') out.sort((a, b) => (!!b.photo) - (!!a.photo));
+  return out;
+}
+
+const STAMP = { yes: '♥ Yes', maybe: 'Maybe', no: 'No' };
+function actsHTML(p) {
+  const s = state[p.id];
+  return `<div class="acts" data-id="${p.id}">
+    <button class="yes ${s==='yes'?'on':''}" data-s="yes">♥ Yes</button>
+    <button class="maybe ${s==='maybe'?'on':''}" data-s="maybe">Maybe</button>
+    <button class="no ${s==='no'?'on':''}" data-s="no">No</button></div>`;
+}
+function photoHTML(p) {
+  const s = state[p.id];
+  const stamp = s ? `<span class="stamp ${s}">${STAMP[s]}</span>` : '';
+  if (p.photo) return `<div class="photo" data-open="${p.i}"><img src="${esc(p.photo)}" referrerpolicy="no-referrer" loading="lazy" alt="">${stamp}</div>`;
+  return `<div class="photo" data-open="${p.i}"><span class="ini">${esc(initials(p))}</span><span class="nophoto">Photo on Shaadi (visible on request)</span>${stamp}</div>`;
+}
+function eduTag(p) {
+  return p.level === 'g' ? '<span class="tag g">Graduate</span>' : p.level === 'u' ? '<span class="tag u">Undergrad</span>' : '';
+}
+
+function render() {
+  list = filtered();
+  $('#grid').innerHTML = list.map(p => `
+    <article class="card ${state[p.id]==='no'?'no':''}">
+      ${photoHTML(p)}
+      <div class="body">
+        <div class="name" data-open="${p.i}">${esc(p.name)} <small>${esc(p.id)}</small></div>
+        <div class="facts">${p.age} · ${esc(p.ht)} · ${esc(p.loc)}</div>
+        <div class="job">${esc(p.job)}</div>
+        <div class="tags">${eduTag(p)}<span class="tag">${esc(p.rel)}</span></div>
+        <div class="why">${esc(p.main)}</div>
+      </div>
+      ${actsHTML(p)}
+    </article>`).join('');
+  $('#empty').hidden = list.length > 0 || !people.length;
+  const done = people.filter(p => state[p.id]).length, yes = people.filter(p => state[p.id] === 'yes').length;
+  $('#progress').innerHTML = `Reviewed <b>${done}</b> of ${people.length} · <b>${yes}</b> yes · showing ${list.length}`;
+  $('#barFill').style.width = (100 * done / people.length) + '%';
+}
+
+function openDetail(idx) {
+  cur = idx;
+  const p = list[idx]; if (!p) return;
+  $('#detail').innerHTML = `
+    ${photoHTML(p)}
+    <div class="dbody">
+      <div class="hint">${idx + 1} of ${list.length}</div>
+      <h2>${esc(p.name)}</h2>
+      <dl class="dl">
+        <dt>Age</dt><dd>${p.age}</dd>
+        <dt>Height</dt><dd>${esc(p.ht)}</dd>
+        <dt>Lives in</dt><dd>${esc(p.loc)}</dd>
+        <dt>Work</dt><dd>${esc(p.job)}</dd>
+        <dt>Education</dt><dd>${esc(p.edu)} ${eduTag(p)}</dd>
+        <dt>Background</dt><dd>${esc(p.rel)}</dd>
+        <dt>Profile ID</dt><dd>${esc(p.id)}</dd>
+      </dl>
+      <div class="box"><b>Why he's on the list</b>${esc(p.main)}</div>
+      ${p.note ? `<div class="box note"><b>Note</b>${esc(p.note)}</div>` : ''}
+      ${p.verify ? `<div class="box"><b>Still to confirm</b>${esc(p.verify)}</div>` : ''}
+      <a class="shaadi" href="${esc(p.link)}" target="_blank" rel="noopener noreferrer">Open full profile on Shaadi →</a>
+      <div class="dnav">
+        <button class="btn" id="prev" ${idx ? '' : 'disabled'}>← Prev</button>
+        ${actsHTML(p)}
+        <button class="btn" id="next" ${idx < list.length - 1 ? '' : 'disabled'}>Next →</button>
+      </div>
+      <div class="hint">Keyboard: ← → to move · Y / M / N to decide · Esc to close</div>
+    </div>`;
+  $('#ov').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeDetail() { $('#ov').classList.remove('open'); document.body.style.overflow = ''; cur = -1; render(); }
+
+function decide(id, s) {
+  state[id] = state[id] === s ? undefined : s;
+  if (!state[id]) delete state[id];
+  api({ action: 'decide', pin, id, choice: state[id] || '' }).catch(err => {
+    if (/WRONG_PIN|LOCKED/.test(err.message)) { store.removeItem(PIN_KEY); closeDetail(); showPinError('Please enter your PIN again.'); }
+    else toast("Couldn't save that choice — check your connection and try again");
+  });
+}
+
+document.addEventListener('click', e => {
+  const b = e.target.closest('.acts button');
+  if (b) {
+    decide(b.parentElement.dataset.id, b.dataset.s);
+    if (cur >= 0) {
+      const p = list[cur];
+      // move on to the next person after a decision, when one was made
+      if (state[p.id] && cur < list.length - 1) openDetail(cur + 1); else openDetail(cur);
+    } else render();
+    return;
+  }
+  const o = e.target.closest('[data-open]');
+  if (o && cur < 0) { const i = list.findIndex(p => p.i === +o.dataset.open); openDetail(i); return; }
+  if (e.target.id === 'prev') openDetail(cur - 1);
+  if (e.target.id === 'next') openDetail(cur + 1);
+  if (e.target.id === 'x' || e.target.id === 'ov') closeDetail();
+});
+document.addEventListener('keydown', e => {
+  if (cur < 0 || e.target.matches('input,select')) return;
+  const p = list[cur];
+  if (e.key === 'Escape') closeDetail();
+  else if (e.key === 'ArrowRight' && cur < list.length - 1) openDetail(cur + 1);
+  else if (e.key === 'ArrowLeft' && cur > 0) openDetail(cur - 1);
+  else if ('ymn'.includes(e.key.toLowerCase()) && e.key.length === 1) {
+    decide(p.id, { y: 'yes', m: 'maybe', n: 'no' }[e.key.toLowerCase()]);
+    openDetail(state[p.id] && cur < list.length - 1 ? cur + 1 : cur);
+  }
+});
+document.querySelectorAll('#segView button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#segView button').forEach(x => x.classList.toggle('on', x === b)); view = b.dataset.v; render(); });
+document.querySelectorAll('#segEdu button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#segEdu button').forEach(x => x.classList.toggle('on', x === b)); eduF = b.dataset.e; render(); });
+['#q', '#rel', '#sort'].forEach(s => $(s).addEventListener('input', render));
+$('#copy').onclick = async () => {
+  const yes = people.filter(p => state[p.id] === 'yes');
+  if (!yes.length) return toast('Mark someone ♥ Yes first');
+  const txt = yes.map(p => `${p.name} (${p.id}) – ${p.age}, ${p.ht}, ${p.loc}\n${p.link}`).join('\n\n');
+  try { await navigator.clipboard.writeText(txt); toast(`Copied ${yes.length} names — paste them in a message to Mom & Dad`); }
+  catch { prompt('Copy this list:', txt); }
+};
+function toast(t) { const el = $('#toast'); el.textContent = t; el.classList.add('show'); setTimeout(() => el.classList.remove('show'), 2600); }
+
+const PIN_KEY = 'nisha-shortlist-pin';
+const API = 'https://script.google.com/macros/s/AKfycbyV59buAq5J4sx8ElyWuzSFY3BKiqSWdzeoFg2AqMTMrFxwQVqesM1Ndf4sHBLpDulJDg/exec';
+// Talks to the Google Sheet through Apps Script. Plain-text POST avoids a CORS preflight,
+// and no Google cookies are sent, so several signed-in Google accounts don't matter.
+async function api(body) {
+  const r = await fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  const j = await r.json();
+  if (!j.ok) throw new Error(j.error || 'ERROR');
+  return j;
+}
+let pin = '';
+let storage = null;
+try { storage = window.localStorage; storage.getItem('x'); } catch (e) { storage = null; }
+const store = storage || { getItem: () => null, setItem() {}, removeItem() {} };
+
+function showPinError(msg) {
+  document.body.classList.add('locked');
+  $('#pinErr').textContent = msg || '';
+  $('#pinBtn').disabled = false;
+  $('#pinInput').value = '';
+  $('#pinInput').focus();
+}
+function unlock(tryPin) {
+  $('#pinBtn').disabled = true;
+  api({ action: 'data', pin: tryPin })
+    .then(({ rows }) => {
+      pin = tryPin;
+      store.setItem(PIN_KEY, tryPin);
+      for (const k in state) delete state[k];
+      people = rows.map(toPerson);
+      $('#rel').length = 1;
+      fillReligions();
+      document.body.classList.remove('locked');
+      $('#loading')?.remove();
+      render();
+    })
+    .catch(err => {
+      const m = err.message || '';
+      if (/LOCKED|WRONG_PIN/.test(m)) store.removeItem(PIN_KEY);
+      if (/LOCKED/.test(m)) showPinError('Too many wrong tries. Please wait an hour and try again.');
+      else if (/WRONG_PIN/.test(m)) showPinError("That PIN didn't match. Try again.");
+      else showPinError("Couldn't reach the shortlist. Check your connection and try again.");
+    });
+}
+$('#pinForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = $('#pinInput').value.trim();
+  if (!/^\d{6}$/.test(v)) return showPinError('The PIN is 6 digits.');
+  $('#pinErr').textContent = 'Opening…';
+  unlock(v);
+});
+const saved = store.getItem(PIN_KEY);
+if (saved) { $('#pinErr').textContent = 'Opening…'; unlock(saved); }
+</script>
+</body>
+</html>
